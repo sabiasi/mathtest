@@ -3,6 +3,8 @@ import { Noto_Sans, Noto_Sans_Georgian } from "next/font/google";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { Providers } from "@/components/Providers";
+import { FestiveLayer } from "@/features/festive/FestiveLayer";
+import { Suspense } from "react";
 import { HtmlLang } from "@/i18n/HtmlLang";
 // MathLive's math fonts and the styles for read-only formulas.
 import "mathlive/fonts.css";
@@ -54,6 +56,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppHeader />
           <main className="flex-1">{children}</main>
           <AppFooter />
+          {/* Falling snow in the holiday season (reads the address, so it waits in Suspense). */}
+          <Suspense fallback={null}>
+            <FestiveLayer />
+          </Suspense>
         </Providers>
       </body>
     </html>

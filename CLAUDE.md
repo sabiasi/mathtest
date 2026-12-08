@@ -301,6 +301,20 @@ Visitors can try everything without an account (guest mode).
   (thumbnail + ▶ + „ვიდეო“ tag) opens the same window any time: under the My tests heading and
   under the landing page's start buttons. The video
   recorder hides it with CSS (`noPromoCard`). `e2e/promo-video.spec.ts`. vitest excludes `video/**`.
+- [x] **Holiday decorations (2026-12-08)**: `src/features/festive/` — on by
+  themselves 1 December – 14 January (`season.ts`: `FESTIVE_MODE` auto / on /
+  off for the whole site). Calm snow (`Snowfall`: 26 soft flakes on `/`, 12 on
+  /tests, /pricing, sign-in…, half on phones; pure CSS transform animations
+  run by the graphics card, so they stay smooth while the page loads), a garland
+  of twinkling lights under the header, a Santa hat on the logo, swinging
+  baubles beside the landing headline (xl screens; they jingle when touched),
+  a greeting pill, and a night-sky wish card with a code-drawn **chichilaki**
+  (shake it → sparkles). Never on /editor, /print, /shared, /checkout,
+  /billing, /admin, nor on paper. Everyone sees them in the season: no on/off
+  button (the owner removed it, 2026-12-08). Browser tests / video recorders
+  (`navigator.webdriver`) get none unless localStorage `mathtest:festive:v1`
+  is "on". Styles:
+  `festive/festive.css` (tokens `--snow`, `--garland-wire`).
 - [ ] **Biology toolkit** (in phases; stop for review after each):
   - [x] **B1 — subject + "Label the diagram"**: subject id `biology` (Dna
     icon, green `--subject-biology`, Georgian typography, `chemistry: true`).
@@ -549,7 +563,7 @@ Visitors can try everything without an account (guest mode).
 | Framework | Next.js 16 (App Router) + React 19 + TypeScript |
 | Styling | Tailwind CSS v4 (configured in `src/app/globals.css`, no tailwind.config). Design tokens (colours, radius, shadows) are CSS variables there, light in `:root`, dark in `.dark` |
 | UI components | shadcn/ui (Radix) copied into `src/components/ui/` (button, alert-dialog, dialog, dropdown-menu, input, textarea, tabs, tooltip, sonner, skeleton) + our `icon-button`, `form` (Field, SegmentedControl). `cn()` in `lib/utils.ts` |
-| Theme | next-themes, `attribute="class"`, storage key `mathtest:theme`, default "system". Switch cross-fades with the View Transitions API |
+| Theme | next-themes, `attribute="class"`, storage key `mathtest:theme`, default "light". Only light / dark (owner's choice, 2026-12-08): the header button (`ThemeSwitcher`) switches to the opposite at once — no menu, no fade; its moon ⇄ sun icon spins (CSS animations `theme-icon-in/out` under `.theme-switching`, only after a click — animations, because next-themes switches transitions off); Settings offers the same two. An old saved "system" (localStorage, or the database default in `profiles.theme`) is turned once into the mode on screen; AuthProvider ignores a profile's "system" |
 | Animation | Motion (`motion/react`, the new name of Framer Motion) inside `MotionConfig reducedMotion="user"`; Radix pieces use tw-animate-css classes; global reduce-motion CSS rule |
 | Toasts | sonner (`toast(...)`), only after real actions; autosave stays quiet |
 | Font | Noto Sans Georgian via `next/font/google` (self-hosted at build time). Must also be used in print/PDF output. |
@@ -1004,6 +1018,16 @@ src/
   window, created in the sandbox by one `/api/billing/summary` call;
   `/api/sandbox { action: "makeAdmin" }` makes the current account a founder.
   A teacher whose test must survive a reload needs `signIn(page, { cloud: newCloud() })`.
+
+- Smooth decorations (learned with the holiday ones): never animate shapes INSIDE an SVG or
+  anything with `filter: blur()/drop-shadow()` — the browser repaints it every frame (the first
+  garland + chichilaki cost ~60 % of a CPU core). Draw the picture once and animate only
+  `opacity` / `rotate` / `translate` of whole layers (`festive-layer-twinkle`, `will-change`);
+  glows = radial gradients, not blur. Pause off-screen loops (`usePauseOffscreen`), use
+  `content-visibility: auto` far down the page. Moving things (snow): CSS `transform`
+  keyframes (no `var()` inside), not a JavaScript <canvas> loop — the loop stuttered on every
+  reload while the page's scripts started, and a 30 fps cap looked choppy on 120 Hz screens.
+  Measure with a Chrome trace (CPU throttled 4×), not by eye.
 
 ## Commands
 

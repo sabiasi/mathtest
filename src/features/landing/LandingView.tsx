@@ -22,6 +22,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { LogoMark } from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { FestiveGreeting, FestiveWishCard, HeroBaubles } from "@/features/festive/FestiveWish";
 import { PromoVideoCard } from "@/features/promo/PromoVideoCard";
 import { PromoVideoButton } from "@/features/promo/PromoVideoButton";
 import { SubjectIcon } from "@/features/subjects/SubjectPicker";
@@ -74,6 +75,7 @@ export function LandingView() {
   return (
     <div className="relative overflow-x-clip">
       <PromoVideoCard />
+      <HeroBaubles />
       {/* Behind the top of the page: a faint grid and two soft lights */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[52rem]">
         <div className="bg-grid absolute inset-0" />
@@ -86,6 +88,7 @@ export function LandingView() {
         {/* The hero fades in with plain CSS (.hero-in), not JavaScript: on a slow
             phone the headline must be visible before the scripts arrive. */}
         <div className="hero-in mx-auto flex max-w-3xl flex-col items-center text-center">
+          <FestiveGreeting />
           <p className="glass inline-flex items-center gap-2 rounded-full border border-primary-soft-border px-3.5 py-1 text-sm font-medium text-brand shadow-xs">
             <LogoMark className="size-4" />
             {t("landing.badge")}
@@ -292,6 +295,9 @@ export function LandingView() {
           ))}
         </ul>
       </section>
+
+      {/* ---- Holiday wish with a chichilaki (December – 14 January only) ---- */}
+      <FestiveWishCard />
 
       {/* ---- Final call to action ---- */}
       <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">

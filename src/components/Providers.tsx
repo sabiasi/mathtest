@@ -2,7 +2,9 @@
 
 /**
  * Everything the whole app needs, wrapped around every page (see layout.tsx):
- * - ThemeProvider (next-themes): light / dark / system, remembered in localStorage.
+ * - ThemeProvider (next-themes): light / dark (light for new visitors), remembered in localStorage.
+ *   enableSystem stays on only so an old saved "system" can still be read (ThemeSwitcher turns it
+ *   into light or dark); nothing offers "system" any more.
  *   It adds a tiny script that sets the theme BEFORE the page is shown, so
  *   there's no flash of the wrong colours.
  * - MotionConfig: animations follow the computer's "reduce motion" setting.
@@ -36,7 +38,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider
       attribute="class"
-      defaultTheme="system"
+      defaultTheme="light"
       enableSystem
       storageKey={THEME_STORAGE_KEY}
       // Switch all colours at once (the cross-fade is done in ThemeSwitcher).

@@ -1,0 +1,325 @@
+/* ------------------------------------------------------------------ */
+/* Holiday decorations (src/features/festive/). Screen only: nothing   */
+/* here ever reaches the paper, the print page or the PDF.             */
+/* With "reduce motion" the global rule in globals.css stops them all.  */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --snow: oklch(0.74 0.07 245); /* white snow would be invisible on a white page: pale ice blue */
+  --garland-wire: oklch(0.38 0.04 150);
+  --bauble-string: color-mix(in oklch, var(--foreground) 28%, transparent);
+}
+.dark {
+  --snow: oklch(0.97 0.01 240);
+  --garland-wire: oklch(0.55 0.03 150);
+}
+
+/* ---- shared: cheap twinkling and fading ----
+   Only `opacity` of whole layers is animated: the graphics card does that without redrawing.
+   (Animating shapes INSIDE an SVG, or anything with a blur filter, makes the browser repaint
+   every frame — that is what made the first version slow.) */
+@keyframes festive-layer {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+.festive-layer-twinkle {
+  animation: festive-layer 2.6s ease-in-out infinite;
+  will-change: opacity;
+}
+@keyframes festive-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Decorations fade in gently instead of popping up. */
+.festive-fade-in {
+  animation: festive-fade 0.8s ease-out both;
+}
+/* ---- the snow (Snowfall.tsx) ----
+   One transform animation per flake: the graphics card runs it smoothly by itself, even while the
+   page is loading. The sideways drift is written into the keyframes (three patterns) instead of
+   CSS variables, so nothing has to be worked out by the processor. Linear timing = steady fall. */
+.festive-snow {
+  contain: strict;
+  animation: festive-fade 2s ease-out 0.5s both; /* comes in softly, after the page has appeared */
+}
+.festive-flake {
+  position: absolute;
+  top: 0;
+  will-change: transform;
+  animation: festive-fall-a 20s linear infinite;
+}
+.festive-flake:nth-child(3n + 1) {
+  animation-name: festive-fall-b;
+}
+.festive-flake:nth-child(3n + 2) {
+  animation-name: festive-fall-c;
+}
+.festive-flake-dot {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--snow) 0 45%, transparent 72%);
+}
+.festive-flake-crystal {
+  line-height: 1;
+  color: var(--snow);
+}
+@keyframes festive-fall-a {
+  0% {
+    transform: translate3d(0px, -6.0vh, 0);
+  }
+  12% {
+    transform: translate3d(13px, 8.0vh, 0);
+  }
+  25% {
+    transform: translate3d(10px, 22.0vh, 0);
+  }
+  38% {
+    transform: translate3d(-5px, 36.0vh, 0);
+  }
+  50% {
+    transform: translate3d(-14px, 50.0vh, 0);
+  }
+  62% {
+    transform: translate3d(-5px, 64.0vh, 0);
+  }
+  75% {
+    transform: translate3d(10px, 78.0vh, 0);
+  }
+  88% {
+    transform: translate3d(13px, 92.0vh, 0);
+  }
+  100% {
+    transform: translate3d(0px, 106.0vh, 0);
+  }
+}
+@keyframes festive-fall-b {
+  0% {
+    transform: translate3d(21px, -6.0vh, 0);
+  }
+  12% {
+    transform: translate3d(14px, 8.0vh, 0);
+  }
+  25% {
+    transform: translate3d(-11px, 22.0vh, 0);
+  }
+  38% {
+    transform: translate3d(-22px, 36.0vh, 0);
+  }
+  50% {
+    transform: translate3d(-6px, 50.0vh, 0);
+  }
+  62% {
+    transform: translate3d(17px, 64.0vh, 0);
+  }
+  75% {
+    transform: translate3d(19px, 78.0vh, 0);
+  }
+  88% {
+    transform: translate3d(-3px, 92.0vh, 0);
+  }
+  100% {
+    transform: translate3d(-21px, 106.0vh, 0);
+  }
+}
+@keyframes festive-fall-c {
+  0% {
+    transform: translate3d(5px, -6.0vh, 0);
+  }
+  12% {
+    transform: translate3d(-5px, 8.0vh, 0);
+  }
+  25% {
+    transform: translate3d(-9px, 22.0vh, 0);
+  }
+  38% {
+    transform: translate3d(-1px, 36.0vh, 0);
+  }
+  50% {
+    transform: translate3d(8px, 50.0vh, 0);
+  }
+  62% {
+    transform: translate3d(7px, 64.0vh, 0);
+  }
+  75% {
+    transform: translate3d(-2px, 78.0vh, 0);
+  }
+  88% {
+    transform: translate3d(-9px, 92.0vh, 0);
+  }
+  100% {
+    transform: translate3d(-5px, 106.0vh, 0);
+  }
+}
+/* Phones: half as many flakes. "Reduce motion": no snow at all. */
+@media (max-width: 40rem) {
+  .festive-flake:nth-child(even) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .festive-snow {
+    display: none;
+  }
+}
+/* Paused while scrolled out of view (usePauseOffscreen). */
+[data-festive-paused],
+[data-festive-paused] * {
+  animation-play-state: paused !important;
+}
+
+/* ---- the Santa hat on the logo ---- */
+.festive-hat {
+  rotate: -16deg;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.2));
+}
+
+/* ---- the baubles on the landing page ---- */
+@keyframes festive-swing {
+  0%,
+  100% {
+    rotate: -2.5deg;
+  }
+  50% {
+    rotate: 2.5deg;
+  }
+}
+@keyframes festive-jingle {
+  0% {
+    rotate: 0deg;
+  }
+  15% {
+    rotate: 14deg;
+  }
+  35% {
+    rotate: -10deg;
+  }
+  55% {
+    rotate: 6deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+.festive-swing {
+  transform-origin: top center;
+  translate: -50% 0;
+  animation: festive-swing 4.5s ease-in-out infinite;
+  will-change: rotate; /* its own layer: drawn once, turned by the graphics card */
+}
+.festive-swing-right {
+  translate: 50% 0;
+}
+.festive-jingle {
+  transform-origin: top center;
+  animation: festive-jingle 1.1s ease-out;
+}
+/* ---- the greeting above the headline ---- */
+.festive-greeting {
+  color: oklch(0.45 0.17 25);
+  background: linear-gradient(90deg, oklch(0.96 0.04 25), oklch(0.97 0.05 90), oklch(0.96 0.05 150));
+  box-shadow:
+    inset 0 0 0 1px oklch(0.88 0.07 40),
+    0 6px 20px -10px oklch(0.6 0.2 25 / 0.5);
+}
+.festive-greeting-icon {
+  color: oklch(0.55 0.15 150);
+}
+.dark .festive-greeting {
+  color: oklch(0.88 0.09 30);
+  background: linear-gradient(90deg, oklch(0.32 0.08 25), oklch(0.3 0.05 90), oklch(0.3 0.07 150));
+  box-shadow:
+    inset 0 0 0 1px oklch(0.45 0.08 40),
+    0 6px 24px -10px oklch(0.6 0.2 25 / 0.6);
+}
+.dark .festive-greeting-icon {
+  color: oklch(0.8 0.13 150);
+}
+
+/* ---- the night-sky wish card with the chichilaki ---- */
+.festive-night {
+  background:
+    radial-gradient(60% 80% at 18% 90%, oklch(0.55 0.15 70 / 0.28), transparent 70%),
+    radial-gradient(50% 70% at 85% 0%, oklch(0.5 0.18 280 / 0.45), transparent 70%),
+    linear-gradient(165deg, oklch(0.27 0.1 275), oklch(0.2 0.06 260) 55%, oklch(0.24 0.08 245));
+}
+.festive-eyebrow {
+  color: oklch(0.9 0.12 90);
+}
+.festive-star {
+  box-shadow: 0 0 6px 1px rgb(255 255 255 / 0.6);
+}
+/* Not drawn at all until scrolled near (it is far down the landing page). */
+.festive-wish {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22rem;
+}
+/* A soft golden glow behind the chichilaki (a gradient: no filter to recompute). */
+.festive-chichilaki-glow {
+  background: radial-gradient(closest-side, rgb(250 204 21 / 0.16), transparent);
+}
+@keyframes festive-shake {
+  0% {
+    rotate: 0deg;
+  }
+  12% {
+    rotate: -7deg;
+  }
+  28% {
+    rotate: 6deg;
+  }
+  44% {
+    rotate: -4deg;
+  }
+  60% {
+    rotate: 2.5deg;
+  }
+  78% {
+    rotate: -1deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+.festive-shake {
+  transform-origin: 50% 95%;
+  animation: festive-shake 0.9s ease-out;
+}
+@keyframes festive-burst {
+  0% {
+    opacity: 0;
+    translate: -50% -50%;
+    scale: 0.4;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: calc(-50% + var(--dx)) calc(-50% + var(--dy));
+    scale: 1.2;
+    rotate: 140deg;
+  }
+}
+.festive-burst {
+  opacity: 0;
+  animation: festive-burst 0.95s ease-out forwards;
+}
+
+@media print {
+  [data-festive-snow],
+  [data-festive-garland],
+  [data-festive-hat],
+  [data-festive-baubles],
+  [data-festive-greeting],
+  [data-festive-wish] {
+    display: none !important;
+  }
+}

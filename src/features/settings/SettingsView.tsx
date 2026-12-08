@@ -1,7 +1,7 @@
 "use client";
 
 import { PageBackdrop } from "@/components/PageBackdrop";
-import { KeyRound, LogOut, Monitor, Moon, Sun } from "lucide-react";
+import { KeyRound, LogOut, Moon, Sun } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useState, type FormEvent, type ReactNode } from "react";
@@ -29,7 +29,7 @@ export function SettingsView() {
   const t = useT();
   const { user, profile, updateProfile, signOut } = useAuth();
   const language = useLanguage();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
 
   function changeLanguage(next: Language) {
     setLanguage(next);
@@ -95,12 +95,11 @@ export function SettingsView() {
             <FieldLabel>{t("theme.label")}</FieldLabel>
             <SegmentedControl<ThemeChoice>
               label={t("theme.label")}
-              value={(theme as ThemeChoice | undefined) ?? null}
+              value={resolvedTheme === "dark" ? "dark" : resolvedTheme === "light" ? "light" : null}
               onChange={changeTheme}
               options={[
                 { value: "light", label: <Labelled Icon={Sun}>{t("theme.light")}</Labelled> },
                 { value: "dark", label: <Labelled Icon={Moon}>{t("theme.dark")}</Labelled> },
-                { value: "system", label: <Labelled Icon={Monitor}>{t("theme.system")}</Labelled> },
               ]}
             />
           </div>

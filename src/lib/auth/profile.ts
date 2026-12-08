@@ -5,6 +5,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Language } from "@/i18n/dictionaries";
 
+/** "system" only exists in old rows (and the database default); the app offers light / dark. */
 export type ThemeChoice = "light" | "dark" | "system";
 
 export type Profile = {

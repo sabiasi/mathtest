@@ -1,77 +1,76 @@
 "use client";
 
-import { Monitor, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+import { useEffect, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useT } from "@/i18n/language";
-import type { ThemeChoice } from "@/lib/auth/profile";
 
-const THEMES = [
-  { value: "light", Icon: Sun },
-  { value: "dark", Icon: Moon },
-  { value: "system", Icon: Monitor },
-] as const;
-
-/** Header button: Light / Dark / System (follows the computer's setting). */
+/**
+ * Header button: one click switches light ⇄ dark, at once (no menu, no fade). The icon spins
+ * from moon to sun (and back) — only after a click, never when a page opens (globals.css,
+ * `.theme-switching`).
+ *
+ * There is no "like my computer" choice any more (the owner's decision). Someone who still has
+ * "system" saved from before gets it turned, once, into the mode they are seeing right now — so
+ * nothing on their screen changes.
+ */
 export function ThemeSwitcher() {
   const t = useT();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const { status, updateProfile } = useAuth();
 
-  function change(next: string) {
-    if (status === "signed-in") void updateProfile({ theme: next as ThemeChoice });
+  useEffect(() => {
+    if (theme === "system" && (resolvedTheme === "light" || resolvedTheme === "dark")) setTheme(resolvedTheme);
+  }, [theme, resolvedTheme, setTheme]);
+
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    // Restart the icon animation (also on quick repeated clicks): take the class off, let the
+    // browser notice (reading offsetWidth makes it), put it back.
+    const button = event.currentTarget;
+    button.classList.remove("theme-switching");
+    void button.offsetWidth;
+    button.classList.add("theme-switching");
+
+    // Read what is on screen right now (the class on <html>), not React's copy, so even a very
+    // quick second click goes the right way.
     const root = document.documentElement;
-    const apply = () => {
-      // Set the colours right now (next-themes would do it a moment later),
-      // so the cross-fade below goes from the old look to the new one.
-      const dark = next === "dark" || (next === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-      root.classList.toggle("dark", dark);
-      root.classList.toggle("light", !dark);
-      root.style.colorScheme = dark ? "dark" : "light";
-      setTheme(next);
-    };
-    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // View Transitions: the browser takes a picture of the old page and
-    // smoothly fades it into the new one. Older browsers just switch.
-    if (!document.startViewTransition || reduceMotion) apply();
-    else document.startViewTransition(apply);
+    const next = root.classList.contains("dark") ? "light" : "dark";
+    // Switch the colours this very moment; next-themes saves the choice right after.
+    root.classList.toggle("dark", next === "dark");
+    root.classList.toggle("light", next === "light");
+    root.style.colorScheme = next;
+    setTheme(next);
+    if (status === "signed-in") void updateProfile({ theme: next });
   }
 
+  // Which icon and words show is decided by CSS (the `dark` class), so the server and browser agree.
+  // The icon shows where a click takes you: a moon in light mode, a sun in dark mode.
   return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon-sm" aria-label={t("theme.label")}>
-              {/* Which icon shows is decided by CSS, so the server and browser agree. */}
-              <Sun className="size-[18px] dark:hidden" aria-hidden="true" />
-              <Moon className="hidden size-[18px] dark:block" aria-hidden="true" />
-            </Button>
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
-        <TooltipContent>{t("theme.label")}</TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel className="text-sm font-medium text-muted-foreground">{t("theme.label")}</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={theme} onValueChange={change}>
-          {THEMES.map(({ value, Icon }) => (
-            <DropdownMenuRadioItem key={value} value={value}>
-              <Icon className="size-4" aria-hidden="true" />
-              {t(`theme.${value}`)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={toggle}
+          onAnimationEnd={(e) => e.animationName === "theme-icon-in" && e.currentTarget.classList.remove("theme-switching")}
+          data-theme-toggle=""
+        >
+          {/* Both icons sit on top of each other; the dark class decides which one is showing. */}
+          <span className="relative size-[18px]" aria-hidden="true">
+            <Moon className="theme-icon-moon absolute inset-0 size-[18px]" />
+            <Sun className="theme-icon-sun absolute inset-0 size-[18px]" />
+          </span>
+          <span className="sr-only dark:hidden">{t("theme.toDark")}</span>
+          <span className="sr-only hidden dark:inline">{t("theme.toLight")}</span>
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <span className="dark:hidden">{t("theme.toDark")}</span>
+        <span className="hidden dark:inline">{t("theme.toLight")}</span>
+      </TooltipContent>
+    </Tooltip>
   );
 }

@@ -124,7 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!profile || applied.current === profile.id) return;
     applied.current = profile.id;
     if (profile.language !== language) setLanguage(profile.language);
-    setTheme(profile.theme);
+    // "system" (the old default in the database) is no longer a choice: keep this computer's mode.
+    if (profile.theme !== "system") setTheme(profile.theme);
   }, [profile, language, setTheme]);
 
   // ---- The header's logo is a picture in use: picture clean-up must keep it ----

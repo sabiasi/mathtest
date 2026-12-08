@@ -349,6 +349,52 @@
     translate: 0 -2px;
   }
 }
+/* The header's light / dark button (ThemeSwitcher): the hidden icon waits small and turned. */
+html:not(.dark) .theme-icon-sun,
+.dark .theme-icon-moon {
+  opacity: 0;
+  scale: 0.3;
+  rotate: 90deg;
+}
+/* After a click (.theme-switching): the old icon spins away, the new one spins in with a small bounce.
+   Animations, not transitions: next-themes briefly switches transitions off while it changes theme. */
+@keyframes theme-icon-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    rotate: -120deg;
+  }
+  65% {
+    opacity: 1;
+    scale: 1.18;
+    rotate: 12deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+@keyframes theme-icon-out {
+  from {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+  to {
+    opacity: 0;
+    scale: 0.3;
+    rotate: 120deg;
+  }
+}
+html:not(.dark) .theme-switching .theme-icon-moon,
+.dark .theme-switching .theme-icon-sun {
+  animation: theme-icon-in 480ms var(--ease-out-soft) both;
+}
+html:not(.dark) .theme-switching .theme-icon-sun,
+.dark .theme-switching .theme-icon-moon {
+  animation: theme-icon-out 300ms ease-in both;
+}
 /* The landing page's hero rises in (CSS only, so it never waits for scripts). */
 @keyframes hero-in {
   from {
