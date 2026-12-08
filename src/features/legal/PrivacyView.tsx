@@ -10,6 +10,7 @@ const SECTIONS: [MessageKey, MessageKey][] = [
   ["privacy.guestTitle", "privacy.guest"],
   ["privacy.trialTitle", "privacy.trial"],
   ["privacy.settingsTitle", "privacy.settings"],
+  ["privacy.statsTitle", "privacy.stats"],
   ["privacy.paymentsTitle", "privacy.payments"],
   ["privacy.emailsTitle", "privacy.emails"],
   ["privacy.sharingTitle", "privacy.sharing"],

@@ -3,6 +3,7 @@ import { Noto_Sans, Noto_Sans_Georgian } from "next/font/google";
 import { AppFooter } from "@/components/AppFooter";
 import { AppHeader } from "@/components/AppHeader";
 import { Providers } from "@/components/Providers";
+import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { FestiveLayer } from "@/features/festive/FestiveLayer";
 import { Suspense } from "react";
 import { HtmlLang } from "@/i18n/HtmlLang";
@@ -59,6 +60,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {/* Falling snow in the holiday season (reads the address, so it waits in Suspense). */}
           <Suspense fallback={null}>
             <FestiveLayer />
+          </Suspense>
+          {/* Visitor statistics (Vercel Web Analytics); also reads the address. */}
+          <Suspense fallback={null}>
+            <SiteAnalytics />
           </Suspense>
         </Providers>
       </body>
